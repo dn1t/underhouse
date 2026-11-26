@@ -3,6 +3,7 @@
 
 .local/
 
+.cache/
 build/
 out/
 .vs/
