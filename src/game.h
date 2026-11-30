@@ -4,7 +4,7 @@
 #define FLOOR_COUNT 8
 
 typedef enum { SCENE_QUIT, SCENE_TITLE, SCENE_ROUND } Scene;
-typedef enum { SMALL, BIG, BOSS } Blind;
+typedef enum { BLIND_SMALL, BLIND_BIG, BLIND_BOSS } Blind;
 
 struct Game {
   Scene scene;
