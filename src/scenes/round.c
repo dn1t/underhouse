@@ -74,12 +74,11 @@ void round_update(struct Game *game) {
   int key = plat_getkey();
   switch (key) {
   case KEY_LEFT:
-    if (game->hand_cursor > 0)
-      game->hand_cursor--;
+    game->hand_cursor =
+        (game->hand_cursor - 1 + game->hand_count) % game->hand_count;
     break;
   case KEY_RIGHT:
-    if (game->hand_cursor < game->hand_count - 1)
-      game->hand_cursor++;
+    game->hand_cursor = (game->hand_cursor + 1) % game->hand_count;
     break;
   case ' ':
     game_toggle_select(game);
