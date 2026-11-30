@@ -9,12 +9,15 @@ int main(void) {
   plat_init();
   srand((unsigned)time(NULL));
 
-  struct Game game = {SCENE_TITLE};
+  struct Game game = {.scene = SCENE_TITLE};
 
   while (game.scene != SCENE_QUIT) {
     switch (game.scene) {
     case SCENE_TITLE:
       title_update(&game);
+      break;
+    case SCENE_ROUND:
+      round_update(&game);
       break;
     default:
       game.scene = SCENE_QUIT;
