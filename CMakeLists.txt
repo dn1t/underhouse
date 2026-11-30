@@ -10,5 +10,5 @@ else()
   add_compile_options(-Wall -Wextra)
 endif()
 
-file(GLOB SOURCES CONFIGURE_DEPENDS src/*.c)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.c)
 add_executable(underhouse ${SOURCES})
