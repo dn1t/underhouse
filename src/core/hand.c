@@ -101,6 +101,23 @@ void hand_mark_scoring(const struct Card *cards, int count, HandType type,
     scoring[best] = 1;
 }
 
+// 풀하우스는 페어와 트리플을, 스트레이트 플러시는 둘 다 포함한다
+int hand_contains(HandType type, HandType part) {
+  switch (part) {
+  case HAND_PAIR:
+    return type == HAND_PAIR || type == HAND_TWO_PAIR || type == HAND_THREE ||
+           type == HAND_FULL_HOUSE || type == HAND_FOUR;
+  case HAND_THREE:
+    return type == HAND_THREE || type == HAND_FULL_HOUSE || type == HAND_FOUR;
+  case HAND_STRAIGHT:
+    return type == HAND_STRAIGHT || type == HAND_STRAIGHT_FLUSH;
+  case HAND_FLUSH:
+    return type == HAND_FLUSH || type == HAND_STRAIGHT_FLUSH;
+  default:
+    return type == part;
+  }
+}
+
 int hand_chips(HandType type, int level) {
   static const int base[HAND_COUNT] = {5, 10, 20, 30, 30, 35, 40, 60, 100};
   static const int step[HAND_COUNT] = {10, 15, 20, 20, 30, 15, 25, 30, 40};

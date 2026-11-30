@@ -4,7 +4,6 @@
 #include <stdio.h>
 
 #define SIDE_WIDTH 20
-#define JOKER_SLOTS 5
 
 #define ROW_LOGO 0
 #define ROW_HANDS 2
@@ -56,10 +55,27 @@ static void draw_status(const struct Game *game) {
   draw_number(ROW_STATUS + 7, C_YELLOW, "돈 ($)", game->money);
 }
 
-static void draw_jokers(void) {
-  draw_side(ROW_JOKERS, C_MAGENTA, "조커", "0/5");
-  for (int i = 0; i < JOKER_SLOTS; i++)
-    draw_side(ROW_JOKERS + 1 + i, C_GRAY, "-", "");
+static void draw_jokers(const struct Game *game) {
+  char value[16];
+
+  snprintf(value, sizeof value, "%d/%d", game->joker_count, MAX_JOKERS);
+  draw_side(ROW_JOKERS, C_MAGENTA, "조커", value);
+
+  for (int i = 0; i < MAX_JOKERS; i++) {
+    int row = ROW_JOKERS + 1 + i;
+
+    if (i >= game->joker_count) {
+      draw_side(row, C_GRAY, "-", "");
+      continue;
+    }
+
+    const struct Joker *joker = &game->jokers[i];
+
+    value[0] = '\0';
+    if (joker->id == JOKER_STACK_OVERFLOW)
+      snprintf(value, sizeof value, "+%d", joker->counter);
+    draw_side(row, C_RESET, joker_info(joker->id)->name, value);
+  }
 }
 
 void shell_draw_key_guide(const char *key_guide) {
@@ -82,6 +98,6 @@ void shell_draw(const struct Game *game, const char *key_guide) {
   draw_side(ROW_LOGO, C_MAGENTA, "UNDERHOUSE", "");
   draw_hand_levels(game);
   draw_status(game);
-  draw_jokers();
+  draw_jokers(game);
   shell_draw_key_guide(key_guide);
 }

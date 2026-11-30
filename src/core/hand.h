@@ -19,6 +19,7 @@ typedef enum {
 HandType hand_evaluate(const struct Card *cards, int count);
 void hand_mark_scoring(const struct Card *cards, int count, HandType type,
                        int scoring[]);
+int hand_contains(HandType type, HandType part);
 int hand_chips(HandType type, int level);
 int hand_mult(HandType type, int level);
 const char *hand_name(HandType type);

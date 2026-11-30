@@ -1,5 +1,4 @@
 #include "game.h"
-#include "core/score.h"
 
 #define MAX_INTEREST 5
 
@@ -34,6 +33,9 @@ void game_start_round(struct Game *game) {
   game->score = 0;
   game->target = round_target(game);
 
+  if (game_has_joker(game, JOKER_DOUBLE_DOWN))
+    game->discards--;
+
   card_make_deck(game->deck);
   card_shuffle(game->deck, DECK_SIZE);
   game->deck_next = 0;
@@ -48,6 +50,7 @@ void game_new_run(struct Game *game) {
   game->money = 4;
   for (int i = 0; i < HAND_COUNT; i++)
     game->hand_levels[i] = 1;
+  game->joker_count = 0;
 
   game_start_round(game);
   game->scene = SCENE_ROUND;
@@ -105,6 +108,20 @@ int game_selected_cards(const struct Game *game, struct Card cards[]) {
   return count;
 }
 
+struct Score game_score(const struct Game *game, const struct Card *cards,
+                        int count) {
+  struct ScoreInput input = {
+      .levels = game->hand_levels,
+      .jokers = game->jokers,
+      .joker_count = game->joker_count,
+      .hands = game->hands,
+      .discards = game->discards,
+      .money = game->money,
+  };
+
+  return score_hand(cards, count, &input);
+}
+
 static void remove_selected(struct Game *game) {
   int kept = 0;
 
@@ -127,7 +144,18 @@ static void give_reward(struct Game *game) {
   if (reward->interest > MAX_INTEREST)
     reward->interest = MAX_INTEREST;
 
-  reward->total = reward->blind + reward->hands + reward->interest;
+  reward->jokers = 0;
+  for (int i = 0; i < game->joker_count; i++) {
+    struct Joker *joker = &game->jokers[i];
+
+    if (joker->id == JOKER_TIP_JAR)
+      reward->jokers += 3;
+    else if (joker->id == JOKER_STACK_OVERFLOW)
+      joker->counter += 2;
+  }
+
+  reward->total =
+      reward->blind + reward->hands + reward->interest + reward->jokers;
   game->money += reward->total;
 }
 
@@ -138,7 +166,7 @@ void game_play(struct Game *game) {
   if (count == 0 || game->hands == 0)
     return;
 
-  game->score += score_hand(cards, count, game->hand_levels).total;
+  game->score += game_score(game, cards, count).total;
   game->hands--;
   remove_selected(game);
   draw_cards(game);
@@ -160,4 +188,22 @@ void game_discard(struct Game *game) {
   game->discards--;
   remove_selected(game);
   draw_cards(game);
+}
+
+int game_has_joker(const struct Game *game, JokerId id) {
+  for (int i = 0; i < game->joker_count; i++) {
+    if (game->jokers[i].id == id)
+      return 1;
+  }
+  return 0;
+}
+
+int game_add_joker(struct Game *game, JokerId id) {
+  if (game->joker_count == MAX_JOKERS)
+    return 0;
+
+  game->jokers[game->joker_count].id = id;
+  game->jokers[game->joker_count].counter = 0;
+  game->joker_count++;
+  return 1;
 }

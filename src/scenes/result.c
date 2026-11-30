@@ -37,7 +37,9 @@ void result_update(struct Game *game) {
   draw_reward(REWARD_ROW, C_RESET, "블라인드 보상", reward->blind);
   draw_reward(REWARD_ROW + 1, C_RESET, "남은 내기", reward->hands);
   draw_reward(REWARD_ROW + 2, C_RESET, "이자", reward->interest);
-  draw_reward(REWARD_ROW + 4, C_CYAN, "합계", reward->total);
+  if (reward->jokers > 0)
+    draw_reward(REWARD_ROW + 3, C_RESET, "팁 항아리", reward->jokers);
+  draw_reward(REWARD_ROW + 5, C_CYAN, "합계", reward->total);
 
   if (last)
     shell_draw_center(REWARD_ROW + 8, C_MAGENTA, "언더 하우스를 돌파했습니다!");

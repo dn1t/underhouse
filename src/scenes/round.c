@@ -1,4 +1,3 @@
-#include "core/score.h"
 #include "scenes.h"
 #include "shell.h"
 #include "utils/platform.h"
@@ -63,7 +62,7 @@ static void draw_preview(const struct Game *game) {
     return;
   }
 
-  struct Score score = score_hand(cards, count, game->hand_levels);
+  struct Score score = game_score(game, cards, count);
 
   snprintf(text, sizeof text, "%s Lv.%d", hand_name(score.type), score.level);
   shell_draw_center(PREVIEW_ROW, C_CYAN, text);
