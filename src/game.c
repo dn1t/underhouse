@@ -27,7 +27,7 @@ static long long round_target(const struct Game *game) {
   }
 }
 
-void game_start_round(struct Game *game) {
+static void reset_round(struct Game *game) {
   game->hands = 4;
   game->discards = 3;
   game->score = 0;
@@ -35,6 +35,10 @@ void game_start_round(struct Game *game) {
 
   if (game_has_joker(game, JOKER_DOUBLE_DOWN))
     game->discards--;
+}
+
+void game_start_round(struct Game *game) {
+  reset_round(game);
 
   card_make_deck(game->deck);
   card_shuffle(game->deck, DECK_SIZE);
@@ -73,8 +77,8 @@ void game_next_round(struct Game *game) {
     game->blind++;
   }
 
-  game_start_round(game);
-  game->scene = SCENE_ROUND;
+  reset_round(game);
+  game->scene = SCENE_SHOP;
 }
 
 const char *game_blind_name(Blind blind) {
@@ -206,4 +210,17 @@ int game_add_joker(struct Game *game, JokerId id) {
   game->jokers[game->joker_count].counter = 0;
   game->joker_count++;
   return 1;
+}
+
+void game_remove_joker(struct Game *game, int index) {
+  for (int i = index; i < game->joker_count - 1; i++)
+    game->jokers[i] = game->jokers[i + 1];
+  game->joker_count--;
+}
+
+void game_swap_jokers(struct Game *game, int a, int b) {
+  struct Joker temp = game->jokers[a];
+
+  game->jokers[a] = game->jokers[b];
+  game->jokers[b] = temp;
 }

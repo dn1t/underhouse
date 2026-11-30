@@ -9,12 +9,14 @@
 #define FLOOR_COUNT 8
 #define HAND_SIZE 8
 #define MAX_SELECT 5
+#define SHOP_ITEMS 4
 
 typedef enum {
   SCENE_QUIT,
   SCENE_TITLE,
   SCENE_ROUND,
   SCENE_RESULT,
+  SCENE_SHOP,
   SCENE_GAME_OVER
 } Scene;
 typedef enum { BLIND_SMALL, BLIND_BIG, BLIND_BOSS } Blind;
@@ -25,6 +27,22 @@ struct Reward {
   int interest;
   int jokers;
   int total;
+};
+
+typedef enum { ITEM_SOLD, ITEM_JOKER, ITEM_CONSTELLATION } ItemKind;
+
+struct ShopItem {
+  ItemKind kind;
+  int id; // JokerId 또는 HandType
+  int price;
+};
+
+struct Shop {
+  struct ShopItem items[SHOP_ITEMS];
+  int reroll_cost;
+  int cursor; // 0~3은 상품, 그다음은 내 조커
+  const char *speaker;
+  const char *speech;
 };
 
 struct Game {
@@ -46,6 +64,7 @@ struct Game {
   int selected[HAND_SIZE];
   int hand_cursor;
   struct Reward reward;
+  struct Shop shop;
 };
 
 void game_start_round(struct Game *game);
@@ -63,5 +82,7 @@ struct Score game_score(const struct Game *game, const struct Card *cards,
 
 int game_has_joker(const struct Game *game, JokerId id);
 int game_add_joker(struct Game *game, JokerId id);
+void game_remove_joker(struct Game *game, int index);
+void game_swap_jokers(struct Game *game, int a, int b);
 
 #endif

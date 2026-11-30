@@ -6,6 +6,7 @@
 void title_update(struct Game *game);
 void round_update(struct Game *game);
 void result_update(struct Game *game);
+void shop_update(struct Game *game);
 void game_over_update(struct Game *game);
 
 #endif

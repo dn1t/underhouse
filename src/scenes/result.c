@@ -1,5 +1,6 @@
 #include "scenes.h"
 #include "shell.h"
+#include "shop.h"
 #include "utils/platform.h"
 #include "utils/screen.h"
 
@@ -25,7 +26,7 @@ void result_update(struct Game *game) {
   int last = game_is_last_round(game);
   char text[64];
 
-  shell_draw(game, last ? "[Enter] 타이틀로" : "[Enter] 다음 라운드");
+  shell_draw(game, last ? "[Enter] 타이틀로" : "[Enter] 상점으로");
 
   snprintf(text, sizeof text, "B%d %s 블라인드 클리어!", game->floor,
            game_blind_name(game->blind));
@@ -45,6 +46,9 @@ void result_update(struct Game *game) {
     shell_draw_center(REWARD_ROW + 8, C_MAGENTA, "언더 하우스를 돌파했습니다!");
   screen_flush();
 
-  if (plat_getkey() == KEY_ENTER)
+  if (plat_getkey() == KEY_ENTER) {
     game_next_round(game);
+    if (game->scene == SCENE_SHOP)
+      shop_open(game);
+  }
 }

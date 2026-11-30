@@ -22,6 +22,9 @@ int main(void) {
     case SCENE_RESULT:
       result_update(&game);
       break;
+    case SCENE_SHOP:
+      shop_update(&game);
+      break;
     case SCENE_GAME_OVER:
       game_over_update(&game);
       break;
