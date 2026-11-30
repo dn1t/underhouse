@@ -12,3 +12,4 @@ endif()
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.c)
 add_executable(underhouse ${SOURCES})
+target_include_directories(underhouse PRIVATE src)

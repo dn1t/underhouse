@@ -1,15 +1,27 @@
+#include "game.h"
+#include "scenes/scenes.h"
 #include "utils/platform.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 
-int main() {
+int main(void) {
   plat_init();
   srand((unsigned)time(NULL));
 
-  printf("Hello, World!\n");
-  plat_getkey();
+  struct Game game = {SCENE_TITLE};
+
+  while (game.scene != SCENE_QUIT) {
+    switch (game.scene) {
+    case SCENE_TITLE:
+      title_update(&game);
+      break;
+    default:
+      game.scene = SCENE_QUIT;
+      break;
+    }
+  }
 
   plat_shutdown();
   return 0;
