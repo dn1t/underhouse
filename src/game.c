@@ -3,6 +3,7 @@
 static void draw_cards(struct Game *game) {
   while (game->hand_count < HAND_SIZE && game->deck_next < DECK_SIZE) {
     game->hand[game->hand_count] = game->deck[game->deck_next];
+    game->selected[game->hand_count] = 0;
     game->hand_count++;
     game->deck_next++;
   }
@@ -19,6 +20,7 @@ void game_start_round(struct Game *game) {
   card_shuffle(game->deck, DECK_SIZE);
   game->deck_next = 0;
   game->hand_count = 0;
+  game->hand_cursor = 0;
   draw_cards(game);
 }
 
@@ -31,4 +33,17 @@ void game_new_run(struct Game *game) {
 
   game_start_round(game);
   game->scene = SCENE_ROUND;
+}
+
+void game_toggle_select(struct Game *game) {
+  int i = game->hand_cursor;
+  int count = 0;
+
+  for (int j = 0; j < game->hand_count; j++)
+    count += game->selected[j];
+
+  if (game->selected[i])
+    game->selected[i] = 0;
+  else if (count < MAX_SELECT)
+    game->selected[i] = 1;
 }

@@ -5,6 +5,7 @@
 
 #define FLOOR_COUNT 8
 #define HAND_SIZE 8
+#define MAX_SELECT 5
 
 typedef enum { SCENE_QUIT, SCENE_TITLE, SCENE_ROUND } Scene;
 typedef enum { BLIND_SMALL, BLIND_BIG, BLIND_BOSS } Blind;
@@ -35,9 +36,13 @@ struct Game {
   int deck_next;
   struct Card hand[HAND_SIZE];
   int hand_count;
+  int selected[HAND_SIZE];
+  int hand_cursor;
 };
 
 void game_start_round(struct Game *game);
 void game_new_run(struct Game *game);
+
+void game_toggle_select(struct Game *game);
 
 #endif
