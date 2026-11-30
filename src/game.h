@@ -2,6 +2,7 @@
 #define GAME_H
 
 #include "core/card.h"
+#include "core/dealer.h"
 #include "core/hand.h"
 #include "core/joker.h"
 #include "core/score.h"
@@ -14,6 +15,7 @@
 typedef enum {
   SCENE_QUIT,
   SCENE_TITLE,
+  SCENE_BLIND,
   SCENE_ROUND,
   SCENE_RESULT,
   SCENE_SHOP,
@@ -61,8 +63,11 @@ struct Game {
   int deck_next;
   struct Card hand[HAND_SIZE];
   int hand_count;
+  int hand_size;
   int selected[HAND_SIZE];
   int hand_cursor;
+  int used_hands[HAND_COUNT];
+  Suit sealed_suit;
   struct Reward reward;
   struct Shop shop;
 };
@@ -72,6 +77,10 @@ void game_new_run(struct Game *game);
 void game_next_round(struct Game *game);
 int game_is_last_round(const struct Game *game);
 const char *game_blind_name(Blind blind);
+int game_blind_reward(const struct Game *game);
+const struct Dealer *game_dealer(const struct Game *game);
+int game_has_rule(const struct Game *game, int rule);
+void game_rule_text(const struct Game *game, char *text, int size);
 
 void game_toggle_select(struct Game *game);
 void game_play(struct Game *game);

@@ -11,6 +11,7 @@ struct Score {
   long long chips;
   long long mult;
   long long total;
+  int repeated; // 반복 금지 규칙에 걸려 0점이면 1
 };
 
 struct ScoreInput {
@@ -20,6 +21,9 @@ struct ScoreInput {
   int hands;
   int discards;
   int money;
+  int rules;
+  Suit sealed_suit;
+  const int *used_hands;
 };
 
 struct Score score_hand(const struct Card *cards, int count,

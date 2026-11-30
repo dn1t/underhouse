@@ -10,6 +10,7 @@
 #define SCORE_ROW 8
 #define REWARD_ROW 12
 #define REWARD_WIDTH 30
+#define LINE_ROW 20
 
 static void draw_reward(int row, const char *color, const char *label,
                         int money) {
@@ -24,7 +25,7 @@ static void draw_reward(int row, const char *color, const char *label,
 void result_update(struct Game *game) {
   const struct Reward *reward = &game->reward;
   int last = game_is_last_round(game);
-  char text[64];
+  char text[128];
 
   shell_draw(game, last ? "[Enter] 타이틀로" : "[Enter] 상점으로");
 
@@ -42,8 +43,14 @@ void result_update(struct Game *game) {
     draw_reward(REWARD_ROW + 3, C_RESET, "팁 항아리", reward->jokers);
   draw_reward(REWARD_ROW + 5, C_CYAN, "합계", reward->total);
 
+  if (game->blind == BLIND_BOSS) {
+    const struct Dealer *dealer = game_dealer(game);
+
+    snprintf(text, sizeof text, "%s: \"%s\"", dealer->name, dealer->lose_line);
+    shell_draw_center(LINE_ROW, C_MAGENTA, text);
+  }
   if (last)
-    shell_draw_center(REWARD_ROW + 8, C_MAGENTA, "언더 하우스를 돌파했습니다!");
+    shell_draw_center(LINE_ROW + 2, C_MAGENTA, "언더 하우스를 돌파했습니다!");
   screen_flush();
 
   if (plat_getkey() == KEY_ENTER) {

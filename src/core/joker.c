@@ -56,14 +56,6 @@ static int count_face(const struct JokerContext *context) {
   return count;
 }
 
-static int count_scoring(const struct JokerContext *context) {
-  int count = 0;
-
-  for (int i = 0; i < context->count; i++)
-    count += context->scoring[i];
-  return count;
-}
-
 void joker_apply(const struct Joker *joker, const struct JokerContext *context,
                  long long *chips, long long *mult) {
   switch (joker->id) {
@@ -110,7 +102,7 @@ void joker_apply(const struct Joker *joker, const struct JokerContext *context,
     *mult *= 2;
     break;
   case JOKER_FIVE_STAR:
-    if (count_scoring(context) == 5)
+    if (context->scoring_count == 5)
       *mult *= 2;
     break;
   case JOKER_STACK_OVERFLOW:

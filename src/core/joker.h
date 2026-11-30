@@ -41,8 +41,9 @@ struct Joker {
 struct JokerContext {
   HandType type;
   const struct Card *cards;
-  const int *scoring;
+  const int *scoring; // 봉인된 카드는 0
   int count;
+  int scoring_count; // 봉인된 카드도 포함
   int hands;
   int discards;
   int money;

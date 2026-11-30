@@ -1,9 +1,12 @@
 #include "game.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 #define MAX_INTEREST 5
 
 static void draw_cards(struct Game *game) {
-  while (game->hand_count < HAND_SIZE && game->deck_next < DECK_SIZE) {
+  while (game->hand_count < game->hand_size && game->deck_next < DECK_SIZE) {
     game->hand[game->hand_count] = game->deck[game->deck_next];
     game->selected[game->hand_count] = 0;
     game->hand_count++;
@@ -21,19 +24,25 @@ static long long round_target(const struct Game *game) {
   case BLIND_BIG:
     return target * 3 / 2;
   case BLIND_BOSS:
-    return target * 2;
+    return game_has_rule(game, RULE_ONE_HAND) ? target : target * 2;
   default:
     return target;
   }
 }
 
 static void reset_round(struct Game *game) {
-  game->hands = 4;
-  game->discards = 3;
+  game->hands = game_has_rule(game, RULE_ONE_HAND) ? 1 : 4;
+  game->discards = game_has_rule(game, RULE_NO_DISCARD) ? 0 : 3;
+  game->hand_size = HAND_SIZE;
+  if (game_has_rule(game, RULE_SMALL_HAND))
+    game->hand_size--;
   game->score = 0;
   game->target = round_target(game);
 
-  if (game_has_joker(game, JOKER_DOUBLE_DOWN))
+  for (int i = 0; i < HAND_COUNT; i++)
+    game->used_hands[i] = 0;
+
+  if (game_has_joker(game, JOKER_DOUBLE_DOWN) && game->discards > 0)
     game->discards--;
 }
 
@@ -46,6 +55,7 @@ void game_start_round(struct Game *game) {
   game->hand_count = 0;
   game->hand_cursor = 0;
   draw_cards(game);
+  game->scene = SCENE_ROUND;
 }
 
 void game_new_run(struct Game *game) {
@@ -56,8 +66,9 @@ void game_new_run(struct Game *game) {
     game->hand_levels[i] = 1;
   game->joker_count = 0;
 
-  game_start_round(game);
-  game->scene = SCENE_ROUND;
+  game->sealed_suit = (Suit)(rand() % SUIT_COUNT);
+  reset_round(game);
+  game->scene = SCENE_BLIND;
 }
 
 int game_is_last_round(const struct Game *game) {
@@ -77,6 +88,7 @@ void game_next_round(struct Game *game) {
     game->blind++;
   }
 
+  game->sealed_suit = (Suit)(rand() % SUIT_COUNT);
   reset_round(game);
   game->scene = SCENE_SHOP;
 }
@@ -85,6 +97,26 @@ const char *game_blind_name(Blind blind) {
   static const char *const names[] = {"스몰", "빅", "보스"};
 
   return names[blind];
+}
+
+int game_blind_reward(const struct Game *game) { return 3 + game->blind; }
+
+const struct Dealer *game_dealer(const struct Game *game) {
+  if (game->blind == BLIND_BOSS)
+    return dealer_boss(game->floor);
+  return dealer_regular();
+}
+
+int game_has_rule(const struct Game *game, int rule) {
+  return (game_dealer(game)->rules & rule) != 0;
+}
+
+void game_rule_text(const struct Game *game, char *text, int size) {
+  if (game_has_rule(game, RULE_SUIT_SEAL))
+    snprintf(text, size, "%s 카드는 점수 없음",
+             card_suit_text(game->sealed_suit));
+  else
+    snprintf(text, size, "%s", game_dealer(game)->rule_text);
 }
 
 void game_toggle_select(struct Game *game) {
@@ -121,6 +153,9 @@ struct Score game_score(const struct Game *game, const struct Card *cards,
       .hands = game->hands,
       .discards = game->discards,
       .money = game->money,
+      .rules = game_dealer(game)->rules,
+      .sealed_suit = game->sealed_suit,
+      .used_hands = game->used_hands,
   };
 
   return score_hand(cards, count, &input);
@@ -142,7 +177,7 @@ static void remove_selected(struct Game *game) {
 static void give_reward(struct Game *game) {
   struct Reward *reward = &game->reward;
 
-  reward->blind = 3 + game->blind;
+  reward->blind = game_blind_reward(game);
   reward->hands = game->hands;
   reward->interest = game->money / 5;
   if (reward->interest > MAX_INTEREST)
@@ -169,8 +204,13 @@ void game_play(struct Game *game) {
 
   if (count == 0 || game->hands == 0)
     return;
+  if (game_has_rule(game, RULE_FORCE_FIVE) && count != MAX_SELECT)
+    return;
 
-  game->score += game_score(game, cards, count).total;
+  struct Score score = game_score(game, cards, count);
+
+  game->score += score.total;
+  game->used_hands[score.type] = 1;
   game->hands--;
   remove_selected(game);
   draw_cards(game);

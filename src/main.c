@@ -16,6 +16,9 @@ int main(void) {
     case SCENE_TITLE:
       title_update(&game);
       break;
+    case SCENE_BLIND:
+      blind_update(&game);
+      break;
     case SCENE_ROUND:
       round_update(&game);
       break;

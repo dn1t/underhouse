@@ -17,7 +17,7 @@
 #define LIST_PAD ((SHELL_COLS - LIST_WIDTH) / 2)
 #define DETAIL_PAD 3
 #define CARD_ROWS 5
-#define BOX_WIDTH 34
+#define BOX_WIDTH 38
 
 static void draw_header(int row, const char *title, const char *note) {
   screen_add(row, "%*s" C_MAGENTA "%s" C_GRAY "%*s%s", LIST_PAD, "", title,
@@ -154,7 +154,14 @@ static void draw_next(const struct Game *game) {
   draw_box_line(NEXT_ROW + 1, border, border, text);
   snprintf(text, sizeof text, "목표  %lld점", game->target);
   draw_box_line(NEXT_ROW + 2, border, C_YELLOW, text);
-  shell_draw_center(NEXT_ROW + 3, border, edge);
+
+  if (game->blind == BLIND_BOSS) {
+    game_rule_text(game, text, sizeof text);
+    draw_box_line(NEXT_ROW + 3, border, C_RED, text);
+    shell_draw_center(NEXT_ROW + 4, border, edge);
+  } else {
+    shell_draw_center(NEXT_ROW + 3, border, edge);
+  }
 }
 
 static void draw_speech(const struct Shop *shop) {
@@ -200,8 +207,7 @@ void shop_update(struct Game *game) {
     shop_reroll(game);
     break;
   case 'n':
-    game_start_round(game);
-    game->scene = SCENE_ROUND;
+    game->scene = SCENE_BLIND;
     break;
   }
 }
