@@ -6,10 +6,10 @@
 #define SIDE_WIDTH 20
 #define JOKER_SLOTS 5
 
-#define ROW_LOGO 1
-#define ROW_FLOORS 3
-#define ROW_STATUS 12
-#define ROW_JOKERS 20
+#define ROW_LOGO 0
+#define ROW_HANDS 2
+#define ROW_STATUS 13
+#define ROW_JOKERS 22
 #define ROW_LINE 28
 #define ROW_KEY_GUIDE 29
 
@@ -31,32 +31,34 @@ static void draw_number(int row, const char *color, const char *label,
   draw_side(row, color, label, value);
 }
 
-static void draw_floors(const struct Game *game) {
-  for (int floor = 1; floor <= FLOOR_COUNT; floor++) {
-    const char *color = C_RESET;
-    char label[16];
+static void draw_hand_levels(const struct Game *game) {
+  static const char *names[HAND_COUNT] = {
+      "하이카드", "원페어",   "투페어", "트리플",           "스트레이트",
+      "플러시",   "풀하우스", "포카드", "스트레이트 플러시"};
 
-    if (floor == game->floor)
-      color = C_YELLOW;
-    else if (floor < game->floor)
-      color = C_GRAY;
+  draw_side(ROW_HANDS, C_MAGENTA, "족보", "Lv");
+  for (int i = 0; i < HAND_COUNT; i++) {
+    int type = HAND_COUNT - 1 - i;
+    int level = game->hand_levels[type];
 
-    snprintf(label, sizeof label, "%s B%d", floor == game->floor ? ">" : " ",
-             floor);
-    draw_side(ROW_FLOORS + floor - 1, color, label, "");
+    draw_number(ROW_HANDS + 1 + i, level > 1 ? C_CYAN : C_RESET, names[type],
+                level);
   }
 }
 
 static void draw_status(const struct Game *game) {
   static const char *names[3] = {"스몰", "빅", "보스"};
   const char *hands_color = game->hands == 1 ? C_RED : C_RESET;
+  char floor[16];
 
-  draw_side(ROW_STATUS, C_CYAN, "블라인드", names[game->blind]);
-  draw_number(ROW_STATUS + 1, C_YELLOW, "목표", game->target);
-  draw_number(ROW_STATUS + 2, C_RESET, "점수", game->score);
-  draw_number(ROW_STATUS + 4, hands_color, "내기", game->hands);
-  draw_number(ROW_STATUS + 5, C_RESET, "버리기", game->discards);
-  draw_number(ROW_STATUS + 6, C_YELLOW, "돈 ($)", game->money);
+  snprintf(floor, sizeof floor, "B%d", game->floor);
+  draw_side(ROW_STATUS, C_CYAN, "층", floor);
+  draw_side(ROW_STATUS + 1, C_CYAN, "블라인드", names[game->blind]);
+  draw_number(ROW_STATUS + 2, C_YELLOW, "목표", game->target);
+  draw_number(ROW_STATUS + 3, C_RESET, "점수", game->score);
+  draw_number(ROW_STATUS + 5, hands_color, "내기", game->hands);
+  draw_number(ROW_STATUS + 6, C_RESET, "버리기", game->discards);
+  draw_number(ROW_STATUS + 7, C_YELLOW, "돈 ($)", game->money);
 }
 
 static void draw_jokers(void) {
@@ -78,7 +80,7 @@ void shell_draw(const struct Game *game, const char *key_guide) {
   for (int row = 0; row < SHELL_ROWS; row++)
     draw_side(row, "", "", "");
   draw_side(ROW_LOGO, C_MAGENTA, "UNDER HOUSE", "");
-  draw_floors(game);
+  draw_hand_levels(game);
   draw_status(game);
   draw_jokers();
   shell_draw_key_guide(key_guide);

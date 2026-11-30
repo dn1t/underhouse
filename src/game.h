@@ -5,6 +5,18 @@
 
 typedef enum { SCENE_QUIT, SCENE_TITLE, SCENE_ROUND } Scene;
 typedef enum { BLIND_SMALL, BLIND_BIG, BLIND_BOSS } Blind;
+typedef enum {
+  HAND_HIGH,
+  HAND_PAIR,
+  HAND_TWO_PAIR,
+  HAND_THREE,
+  HAND_STRAIGHT,
+  HAND_FLUSH,
+  HAND_FULL_HOUSE,
+  HAND_FOUR,
+  HAND_STRAIGHT_FLUSH,
+  HAND_COUNT
+} HandType;
 
 struct Game {
   Scene scene;
@@ -15,6 +27,7 @@ struct Game {
   int discards;
   long long score;
   long long target;
+  int hand_levels[HAND_COUNT];
 };
 
 #endif

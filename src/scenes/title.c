@@ -23,6 +23,8 @@ static void start_game(struct Game *game) {
   game->discards = 3;
   game->score = 0;
   game->target = 300;
+  for (int i = 0; i < HAND_COUNT; i++)
+    game->hand_levels[i] = 1;
   game->scene = SCENE_ROUND;
 }
 
