@@ -79,7 +79,7 @@ void shell_draw(const struct Game *game, const char *key_guide) {
 
   for (int row = 0; row < SHELL_ROWS; row++)
     draw_side(row, "", "", "");
-  draw_side(ROW_LOGO, C_MAGENTA, "UNDER HOUSE", "");
+  draw_side(ROW_LOGO, C_MAGENTA, "UNDERHOUSE", "");
   draw_hand_levels(game);
   draw_status(game);
   draw_jokers();
