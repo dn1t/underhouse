@@ -69,3 +69,15 @@ void screen_invalidate(void) {
   for (int row = 0; row < SCREEN_ROWS; row++)
     curr[row][0] = '\0';
 }
+
+int text_width(const char *s) {
+  int width = 0;
+  for (; *s != '\0'; s++) {
+    unsigned char c = (unsigned char)*s;
+    if (c >= 0x80 && c < 0xC0) // 두 번째 바이트부터는 스킵
+      continue;
+
+    width += (c >= 0xEA && c <= 0xED) ? 2 : 1; // 한글은 2칸
+  }
+  return width;
+}

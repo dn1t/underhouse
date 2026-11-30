@@ -17,4 +17,6 @@ void screen_add(int row, const char *fmt, ...);
 void screen_flush(void);
 void screen_invalidate(void);
 
+int text_width(const char *s);
+
 #endif
