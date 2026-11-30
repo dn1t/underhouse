@@ -2,7 +2,6 @@
 #include "scenes/scenes.h"
 #include "utils/platform.h"
 
-#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 

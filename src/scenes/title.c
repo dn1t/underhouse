@@ -1,20 +1,14 @@
 #include "game.h"
 #include "scenes.h"
 #include "utils/platform.h"
-
-#include <stdio.h>
+#include "utils/screen.h"
 
 void title_update(struct Game *game) {
-  printf("UNDER HOUSE\n");
+  screen_clear();
+  screen_set(0, C_MAGENTA "UNDER HOUSE");
+  screen_flush();
 
-  while (1) {
-    int key = plat_getkey();
-
-    if (key == 'q') {
-      game->scene = SCENE_QUIT;
-      break;
-    }
-
-    printf("entered key: %d\n", key);
-  }
+  int key = plat_getkey();
+  if (key == 'q')
+    game->scene = SCENE_QUIT;
 }
