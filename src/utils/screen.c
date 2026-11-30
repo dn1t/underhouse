@@ -1,4 +1,5 @@
 #include "screen.h"
+#include "platform.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -37,11 +38,27 @@ void screen_add(int row, const char *fmt, ...) {
 }
 
 void screen_flush(void) {
+  static int prev_cols = 0, prev_rows = 0;
+  int cols, rows, top = 0, left = 0;
+
+  plat_get_size(&cols, &rows);
+  if (cols != prev_cols || rows != prev_rows) {
+    screen_invalidate();
+    prev_cols = cols;
+    prev_rows = rows;
+  }
+
+  if (rows > SCREEN_ROWS)
+    top = (rows - SCREEN_ROWS) / 2;
+  if (cols > SCREEN_COLS)
+    left = (cols - SCREEN_COLS) / 2;
+
   for (int row = 0; row < SCREEN_ROWS; row++) {
     if (strcmp(next[row], curr[row]) == 0)
       continue;
 
-    printf("\x1b[%d;1H%s" C_RESET "\x1b[K", row + 1, next[row]);
+    printf("\x1b[%d;%dH%s" C_RESET "\x1b[K", top + row + 1, left + 1,
+           next[row]);
     memcpy(curr[row], next[row], LINE_BYTES);
   }
   fflush(stdout);
