@@ -1,6 +1,8 @@
 #ifndef GAME_H
 #define GAME_H
 
+#include "core/card.h"
+
 #define FLOOR_COUNT 8
 
 typedef enum { SCENE_QUIT, SCENE_TITLE, SCENE_ROUND } Scene;
@@ -28,6 +30,10 @@ struct Game {
   long long score;
   long long target;
   int hand_levels[HAND_COUNT];
+  struct Card deck[DECK_SIZE];
+  int deck_next;
+  struct Card hand[8];
+  int hand_count;
 };
 
 #endif
