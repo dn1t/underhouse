@@ -15,19 +15,6 @@
 
 enum { MENU_NEW_GAME, MENU_QUIT, MENU_COUNT };
 
-static void start_game(struct Game *game) {
-  game->floor = 1;
-  game->blind = BLIND_SMALL;
-  game->money = 4;
-  game->hands = 4;
-  game->discards = 3;
-  game->score = 0;
-  game->target = 300;
-  for (int i = 0; i < HAND_COUNT; i++)
-    game->hand_levels[i] = 1;
-  game->scene = SCENE_ROUND;
-}
-
 #define LETTER_WIDTH 6
 
 const char *const TITLE_LOGO[] = {
@@ -159,7 +146,7 @@ static void draw_menu(int row, int cursor) {
 static void select_menu(struct Game *game, int cursor) {
   switch (cursor) {
   case MENU_NEW_GAME:
-    start_game(game);
+    game_new_run(game);
     break;
   case MENU_QUIT:
     game->scene = SCENE_QUIT;
@@ -192,7 +179,7 @@ void title_update(struct Game *game) {
     select_menu(game, cursor);
     break;
   case 'n':
-    start_game(game);
+    game_new_run(game);
     break;
   case 'q':
     game->scene = SCENE_QUIT;

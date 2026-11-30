@@ -1,0 +1,34 @@
+#include "game.h"
+
+static void draw_cards(struct Game *game) {
+  while (game->hand_count < HAND_SIZE && game->deck_next < DECK_SIZE) {
+    game->hand[game->hand_count] = game->deck[game->deck_next];
+    game->hand_count++;
+    game->deck_next++;
+  }
+  card_sort(game->hand, game->hand_count);
+}
+
+void game_start_round(struct Game *game) {
+  game->hands = 4;
+  game->discards = 3;
+  game->score = 0;
+  game->target = 300;
+
+  card_make_deck(game->deck);
+  card_shuffle(game->deck, DECK_SIZE);
+  game->deck_next = 0;
+  game->hand_count = 0;
+  draw_cards(game);
+}
+
+void game_new_run(struct Game *game) {
+  game->floor = 1;
+  game->blind = BLIND_SMALL;
+  game->money = 4;
+  for (int i = 0; i < HAND_COUNT; i++)
+    game->hand_levels[i] = 1;
+
+  game_start_round(game);
+  game->scene = SCENE_ROUND;
+}
