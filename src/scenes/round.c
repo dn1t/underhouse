@@ -53,28 +53,23 @@ static void draw_hand(const struct Game *game) {
              pad + game->hand_cursor * CARD_WIDTH + 2, "");
 }
 
-static void draw_center(int row, const char *color, const char *text) {
-  screen_add(row, "%*s%s%s", (SHELL_COLS - text_width(text)) / 2, "", color,
-             text);
-}
-
 static void draw_preview(const struct Game *game) {
   struct Card cards[MAX_SELECT];
   int count = game_selected_cards(game, cards);
   char text[128];
 
   if (count == 0) {
-    draw_center(PREVIEW_ROW, C_GRAY, "카드를 고르세요");
+    shell_draw_center(PREVIEW_ROW, C_GRAY, "카드를 고르세요");
     return;
   }
 
   struct Score score = score_hand(cards, count, game->hand_levels);
 
   snprintf(text, sizeof text, "%s Lv.%d", hand_name(score.type), score.level);
-  draw_center(PREVIEW_ROW, C_CYAN, text);
+  shell_draw_center(PREVIEW_ROW, C_CYAN, text);
   snprintf(text, sizeof text, "칩 %lld x 배수 %lld = %lld점", score.chips,
            score.mult, score.total);
-  draw_center(PREVIEW_ROW + 1, C_YELLOW, text);
+  shell_draw_center(PREVIEW_ROW + 1, C_YELLOW, text);
 }
 
 void round_update(struct Game *game) {

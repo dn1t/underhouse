@@ -43,13 +43,12 @@ static void draw_hand_levels(const struct Game *game) {
 }
 
 static void draw_status(const struct Game *game) {
-  static const char *names[3] = {"스몰", "빅", "보스"};
   const char *hands_color = game->hands == 1 ? C_RED : C_RESET;
   char floor[16];
 
   snprintf(floor, sizeof floor, "B%d", game->floor);
   draw_side(ROW_STATUS, C_CYAN, "층", floor);
-  draw_side(ROW_STATUS + 1, C_CYAN, "블라인드", names[game->blind]);
+  draw_side(ROW_STATUS + 1, C_CYAN, "블라인드", game_blind_name(game->blind));
   draw_number(ROW_STATUS + 2, C_YELLOW, "목표", game->target);
   draw_number(ROW_STATUS + 3, C_RESET, "점수", game->score);
   draw_number(ROW_STATUS + 5, hands_color, "내기", game->hands);
@@ -68,6 +67,11 @@ void shell_draw_key_guide(const char *key_guide) {
   for (int i = 0; i < SCREEN_COLS - 1; i++)
     screen_add(ROW_LINE, "-");
   screen_set(ROW_KEY_GUIDE, " " C_GRAY "%s", key_guide);
+}
+
+void shell_draw_center(int row, const char *color, const char *text) {
+  screen_add(row, "%*s%s%s", (SHELL_COLS - text_width(text)) / 2, "", color,
+             text);
 }
 
 void shell_draw(const struct Game *game, const char *key_guide) {

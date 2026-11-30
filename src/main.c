@@ -19,6 +19,12 @@ int main(void) {
     case SCENE_ROUND:
       round_update(&game);
       break;
+    case SCENE_RESULT:
+      result_update(&game);
+      break;
+    case SCENE_GAME_OVER:
+      game_over_update(&game);
+      break;
     default:
       game.scene = SCENE_QUIT;
       break;

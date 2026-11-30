@@ -1,6 +1,8 @@
 #include "game.h"
 #include "core/score.h"
 
+#define MAX_INTEREST 5
+
 static void draw_cards(struct Game *game) {
   while (game->hand_count < HAND_SIZE && game->deck_next < DECK_SIZE) {
     game->hand[game->hand_count] = game->deck[game->deck_next];
@@ -11,11 +13,26 @@ static void draw_cards(struct Game *game) {
   card_sort(game->hand, game->hand_count);
 }
 
+static long long round_target(const struct Game *game) {
+  static const long long base[FLOOR_COUNT] = {300,  700,   1600,  3500,
+                                              7000, 13000, 22000, 35000};
+  long long target = base[game->floor - 1];
+
+  switch (game->blind) {
+  case BLIND_BIG:
+    return target * 3 / 2;
+  case BLIND_BOSS:
+    return target * 2;
+  default:
+    return target;
+  }
+}
+
 void game_start_round(struct Game *game) {
   game->hands = 4;
   game->discards = 3;
   game->score = 0;
-  game->target = 300;
+  game->target = round_target(game);
 
   card_make_deck(game->deck);
   card_shuffle(game->deck, DECK_SIZE);
@@ -34,6 +51,33 @@ void game_new_run(struct Game *game) {
 
   game_start_round(game);
   game->scene = SCENE_ROUND;
+}
+
+int game_is_last_round(const struct Game *game) {
+  return game->floor == FLOOR_COUNT && game->blind == BLIND_BOSS;
+}
+
+void game_next_round(struct Game *game) {
+  if (game_is_last_round(game)) {
+    game->scene = SCENE_TITLE;
+    return;
+  }
+
+  if (game->blind == BLIND_BOSS) {
+    game->floor++;
+    game->blind = BLIND_SMALL;
+  } else {
+    game->blind++;
+  }
+
+  game_start_round(game);
+  game->scene = SCENE_ROUND;
+}
+
+const char *game_blind_name(Blind blind) {
+  static const char *const names[] = {"스몰", "빅", "보스"};
+
+  return names[blind];
 }
 
 void game_toggle_select(struct Game *game) {
@@ -74,6 +118,19 @@ static void remove_selected(struct Game *game) {
   game->hand_count = kept;
 }
 
+static void give_reward(struct Game *game) {
+  struct Reward *reward = &game->reward;
+
+  reward->blind = 3 + game->blind;
+  reward->hands = game->hands;
+  reward->interest = game->money / 5;
+  if (reward->interest > MAX_INTEREST)
+    reward->interest = MAX_INTEREST;
+
+  reward->total = reward->blind + reward->hands + reward->interest;
+  game->money += reward->total;
+}
+
 void game_play(struct Game *game) {
   struct Card cards[MAX_SELECT];
   int count = game_selected_cards(game, cards);
@@ -85,6 +142,13 @@ void game_play(struct Game *game) {
   game->hands--;
   remove_selected(game);
   draw_cards(game);
+
+  if (game->score >= game->target) {
+    give_reward(game);
+    game->scene = SCENE_RESULT;
+  } else if (game->hands == 0) {
+    game->scene = SCENE_GAME_OVER;
+  }
 }
 
 void game_discard(struct Game *game) {
