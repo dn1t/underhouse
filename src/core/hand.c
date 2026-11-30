@@ -72,6 +72,49 @@ HandType hand_evaluate(const struct Card *cards, int count) {
   return HAND_HIGH;
 }
 
+void hand_mark_scoring(const struct Card *cards, int count, HandType type,
+                       int scoring[]) {
+  int ranks[RANK_COUNT];
+  int best = 0;
+
+  count_ranks(cards, count, ranks);
+  for (int i = 0; i < count; i++) {
+    switch (type) {
+    case HAND_HIGH:
+      scoring[i] = 0;
+      if (cards[i].rank > cards[best].rank)
+        best = i;
+      break;
+    case HAND_PAIR:
+    case HAND_TWO_PAIR:
+    case HAND_THREE:
+    case HAND_FOUR:
+      scoring[i] = ranks[cards[i].rank] >= 2;
+      break;
+    default:
+      scoring[i] = 1;
+      break;
+    }
+  }
+
+  if (type == HAND_HIGH)
+    scoring[best] = 1;
+}
+
+int hand_chips(HandType type, int level) {
+  static const int base[HAND_COUNT] = {5, 10, 20, 30, 30, 35, 40, 60, 100};
+  static const int step[HAND_COUNT] = {10, 15, 20, 20, 30, 15, 25, 30, 40};
+
+  return base[type] + step[type] * (level - 1);
+}
+
+int hand_mult(HandType type, int level) {
+  static const int base[HAND_COUNT] = {1, 2, 2, 3, 4, 4, 4, 7, 8};
+  static const int step[HAND_COUNT] = {1, 1, 1, 2, 3, 2, 2, 3, 4};
+
+  return base[type] + step[type] * (level - 1);
+}
+
 const char *hand_name(HandType type) {
   static const char *const names[HAND_COUNT] = {
       "하이카드", "원페어",   "투페어", "트리플",           "스트레이트",

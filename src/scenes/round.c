@@ -1,9 +1,12 @@
+#include "core/score.h"
 #include "scenes.h"
 #include "shell.h"
 #include "utils/platform.h"
 #include "utils/screen.h"
 
-#define PREVIEW_ROW 18
+#include <stdio.h>
+
+#define PREVIEW_ROW 17
 #define HAND_ROW 21
 #define HAND_ROWS 5
 #define CURSOR_ROW 26
@@ -50,23 +53,33 @@ static void draw_hand(const struct Game *game) {
              pad + game->hand_cursor * CARD_WIDTH + 2, "");
 }
 
+static void draw_center(int row, const char *color, const char *text) {
+  screen_add(row, "%*s%s%s", (SHELL_COLS - text_width(text)) / 2, "", color,
+             text);
+}
+
 static void draw_preview(const struct Game *game) {
   struct Card cards[MAX_SELECT];
   int count = game_selected_cards(game, cards);
-  const char *text = "카드를 고르세요";
-  const char *color = C_GRAY;
+  char text[128];
 
-  if (count > 0) {
-    text = hand_name(hand_evaluate(cards, count));
-    color = C_CYAN;
+  if (count == 0) {
+    draw_center(PREVIEW_ROW, C_GRAY, "카드를 고르세요");
+    return;
   }
 
-  screen_add(PREVIEW_ROW, "%*s%s%s", (SHELL_COLS - text_width(text)) / 2, "",
-             color, text);
+  struct Score score = score_hand(cards, count, game->hand_levels);
+
+  snprintf(text, sizeof text, "%s Lv.%d", hand_name(score.type), score.level);
+  draw_center(PREVIEW_ROW, C_CYAN, text);
+  snprintf(text, sizeof text, "칩 %lld x 배수 %lld = %lld점", score.chips,
+           score.mult, score.total);
+  draw_center(PREVIEW_ROW + 1, C_YELLOW, text);
 }
 
 void round_update(struct Game *game) {
-  shell_draw(game, "[←→] 이동   [Space] 선택   [Q] 타이틀로");
+  shell_draw(game, "[←→] 이동   [Space] 선택   [H] 내기   [D] 버리기   "
+                   "[Q] 타이틀로");
   draw_preview(game);
   draw_hand(game);
   screen_flush();
@@ -82,6 +95,12 @@ void round_update(struct Game *game) {
     break;
   case ' ':
     game_toggle_select(game);
+    break;
+  case 'h':
+    game_play(game);
+    break;
+  case 'd':
+    game_discard(game);
     break;
   case 'q':
     game->scene = SCENE_TITLE;

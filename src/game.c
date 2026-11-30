@@ -1,4 +1,5 @@
 #include "game.h"
+#include "core/score.h"
 
 static void draw_cards(struct Game *game) {
   while (game->hand_count < HAND_SIZE && game->deck_next < DECK_SIZE) {
@@ -58,4 +59,41 @@ int game_selected_cards(const struct Game *game, struct Card cards[]) {
     }
   }
   return count;
+}
+
+static void remove_selected(struct Game *game) {
+  int kept = 0;
+
+  for (int i = 0; i < game->hand_count; i++) {
+    if (!game->selected[i]) {
+      game->hand[kept] = game->hand[i];
+      game->selected[kept] = 0;
+      kept++;
+    }
+  }
+  game->hand_count = kept;
+}
+
+void game_play(struct Game *game) {
+  struct Card cards[MAX_SELECT];
+  int count = game_selected_cards(game, cards);
+
+  if (count == 0 || game->hands == 0)
+    return;
+
+  game->score += score_hand(cards, count, game->hand_levels).total;
+  game->hands--;
+  remove_selected(game);
+  draw_cards(game);
+}
+
+void game_discard(struct Game *game) {
+  struct Card cards[MAX_SELECT];
+
+  if (game_selected_cards(game, cards) == 0 || game->discards == 0)
+    return;
+
+  game->discards--;
+  remove_selected(game);
+  draw_cards(game);
 }

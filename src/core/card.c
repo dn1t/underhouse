@@ -42,6 +42,14 @@ void card_sort(struct Card *cards, int count) {
   }
 }
 
+int card_chips(struct Card card) {
+  if (card.rank == 14)
+    return 11;
+  if (card.rank > 10)
+    return 10;
+  return card.rank;
+}
+
 const char *card_rank_text(int rank) {
   static const char *const texts[] = {"2", "3",  "4", "5", "6", "7", "8",
                                       "9", "10", "J", "Q", "K", "A"};

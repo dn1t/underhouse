@@ -20,6 +20,7 @@ void card_make_deck(struct Card deck[DECK_SIZE]);
 void card_shuffle(struct Card *cards, int count);
 void card_sort(struct Card *cards, int count);
 
+int card_chips(struct Card card);
 const char *card_rank_text(int rank);
 const char *card_suit_text(Suit suit);
 

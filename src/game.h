@@ -33,6 +33,8 @@ void game_start_round(struct Game *game);
 void game_new_run(struct Game *game);
 
 void game_toggle_select(struct Game *game);
+void game_play(struct Game *game);
+void game_discard(struct Game *game);
 int game_selected_cards(const struct Game *game, struct Card cards[]);
 
 #endif
