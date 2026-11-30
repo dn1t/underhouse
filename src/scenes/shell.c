@@ -32,17 +32,13 @@ static void draw_number(int row, const char *color, const char *label,
 }
 
 static void draw_hand_levels(const struct Game *game) {
-  static const char *names[HAND_COUNT] = {
-      "하이카드", "원페어",   "투페어", "트리플",           "스트레이트",
-      "플러시",   "풀하우스", "포카드", "스트레이트 플러시"};
-
   draw_side(ROW_HANDS, C_MAGENTA, "족보", "Lv");
   for (int i = 0; i < HAND_COUNT; i++) {
     int type = HAND_COUNT - 1 - i;
     int level = game->hand_levels[type];
 
-    draw_number(ROW_HANDS + 1 + i, level > 1 ? C_CYAN : C_RESET, names[type],
-                level);
+    draw_number(ROW_HANDS + 1 + i, level > 1 ? C_CYAN : C_RESET,
+                hand_name(type), level);
   }
 }
 

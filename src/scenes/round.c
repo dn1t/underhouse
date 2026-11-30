@@ -3,6 +3,7 @@
 #include "utils/platform.h"
 #include "utils/screen.h"
 
+#define PREVIEW_ROW 18
 #define HAND_ROW 21
 #define HAND_ROWS 5
 #define CURSOR_ROW 26
@@ -49,8 +50,24 @@ static void draw_hand(const struct Game *game) {
              pad + game->hand_cursor * CARD_WIDTH + 2, "");
 }
 
+static void draw_preview(const struct Game *game) {
+  struct Card cards[MAX_SELECT];
+  int count = game_selected_cards(game, cards);
+  const char *text = "카드를 고르세요";
+  const char *color = C_GRAY;
+
+  if (count > 0) {
+    text = hand_name(hand_evaluate(cards, count));
+    color = C_CYAN;
+  }
+
+  screen_add(PREVIEW_ROW, "%*s%s%s", (SHELL_COLS - text_width(text)) / 2, "",
+             color, text);
+}
+
 void round_update(struct Game *game) {
   shell_draw(game, "[←→] 이동   [Space] 선택   [Q] 타이틀로");
+  draw_preview(game);
   draw_hand(game);
   screen_flush();
 

@@ -47,3 +47,15 @@ void game_toggle_select(struct Game *game) {
   else if (count < MAX_SELECT)
     game->selected[i] = 1;
 }
+
+int game_selected_cards(const struct Game *game, struct Card cards[]) {
+  int count = 0;
+
+  for (int i = 0; i < game->hand_count; i++) {
+    if (game->selected[i]) {
+      cards[count] = game->hand[i];
+      count++;
+    }
+  }
+  return count;
+}
