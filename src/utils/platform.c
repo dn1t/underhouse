@@ -83,6 +83,11 @@ int plat_getkey(void) {
   return c;
 }
 
+void plat_flush_input(void) {
+  while (_kbhit())
+    _getch();
+}
+
 void plat_sleep(int ms) {
   fflush(stdout);
   Sleep((DWORD)ms);
@@ -161,6 +166,8 @@ int plat_getkey(void) {
 
   return buf[0];
 }
+
+void plat_flush_input(void) { tcflush(STDIN_FILENO, TCIFLUSH); }
 
 void plat_sleep(int ms) {
   struct timespec ts;

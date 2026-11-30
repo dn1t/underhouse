@@ -50,6 +50,7 @@ struct JokerContext {
 };
 
 const struct JokerInfo *joker_info(JokerId id);
+int joker_multiplies(JokerId id);
 void joker_apply(const struct Joker *joker, const struct JokerContext *context,
                  long long *chips, long long *mult);
 

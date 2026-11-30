@@ -198,13 +198,20 @@ static void give_reward(struct Game *game) {
   game->money += reward->total;
 }
 
-void game_play(struct Game *game) {
+int game_can_play(const struct Game *game) {
   struct Card cards[MAX_SELECT];
   int count = game_selected_cards(game, cards);
 
   if (count == 0 || game->hands == 0)
-    return;
-  if (game_has_rule(game, RULE_FORCE_FIVE) && count != MAX_SELECT)
+    return 0;
+  return !game_has_rule(game, RULE_FORCE_FIVE) || count == MAX_SELECT;
+}
+
+void game_play(struct Game *game) {
+  struct Card cards[MAX_SELECT];
+  int count = game_selected_cards(game, cards);
+
+  if (!game_can_play(game))
     return;
 
   struct Score score = game_score(game, cards, count);

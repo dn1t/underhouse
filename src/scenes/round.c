@@ -6,11 +6,18 @@
 #include <stdio.h>
 
 #define RULE_ROW 2
+#define LOG_ROW 4
+#define LOG_WIDTH 46
+#define STEP_MS 250
+#define TOTAL_MS 1000
 #define PREVIEW_ROW 17
 #define HAND_ROW 21
 #define HAND_ROWS 5
 #define CURSOR_ROW 26
 #define CARD_WIDTH 6
+
+#define KEY_GUIDE                                                              \
+  "[←→] 이동   [Space] 선택   [H] 내기   [D] 버리기   [Q] 타이틀로"
 
 static void draw_card_line(int row, struct Card card, int line, int sealed) {
   const char *color = C_CYAN;
@@ -94,12 +101,57 @@ static void draw_rule(const struct Game *game) {
   shell_draw_center(RULE_ROW, C_RED, text);
 }
 
-void round_update(struct Game *game) {
-  shell_draw(game, "[←→] 이동   [Space] 선택   [H] 내기   [D] 버리기   "
-                   "[Q] 타이틀로");
+static void draw_step(int row, const struct ScoreStep *step) {
+  static const char *const colors[] = {C_RESET, C_CYAN, C_MAGENTA, C_YELLOW,
+                                       C_GRAY};
+  char value[64];
+  int pad = (SHELL_COLS - LOG_WIDTH) / 2;
+
+  snprintf(value, sizeof value, "%lld x %lld", step->chips, step->mult);
+  screen_add(row, "%*s%s%s%*s" C_CYAN "%lld" C_RESET " x " C_MAGENTA "%lld",
+             pad, "", colors[step->kind], step->text,
+             LOG_WIDTH - text_width(step->text) - text_width(value), "",
+             step->chips, step->mult);
+}
+
+static void draw_base(const struct Game *game) {
+  shell_draw(game, KEY_GUIDE);
   draw_rule(game);
-  draw_preview(game);
   draw_hand(game);
+}
+
+// 점수가 쌓이는 과정을 한 줄씩 보여준다
+static void animate_score(const struct Game *game) {
+  struct Card cards[MAX_SELECT];
+  int count = game_selected_cards(game, cards);
+  struct Score score = game_score(game, cards, count);
+  char text[64];
+
+  for (int shown = 1; shown <= score.step_count; shown++) {
+    const struct ScoreStep *last = &score.steps[shown - 1];
+
+    draw_base(game);
+    for (int i = 0; i < shown; i++)
+      draw_step(LOG_ROW + i, &score.steps[i]);
+
+    snprintf(text, sizeof text, "칩 %lld x 배수 %lld", last->chips, last->mult);
+    shell_draw_center(PREVIEW_ROW + 1, C_YELLOW, text);
+    screen_flush();
+    plat_sleep(STEP_MS);
+  }
+
+  if (score.repeated)
+    shell_draw_center(PREVIEW_ROW, C_RED, "이미 낸 족보!");
+  snprintf(text, sizeof text, "+%lld점", score.total);
+  shell_draw_center(PREVIEW_ROW + 2, score.repeated ? C_RED : C_CYAN, text);
+  screen_flush();
+  plat_sleep(TOTAL_MS);
+  plat_flush_input();
+}
+
+void round_update(struct Game *game) {
+  draw_base(game);
+  draw_preview(game);
   screen_flush();
 
   int key = plat_getkey();
@@ -115,7 +167,10 @@ void round_update(struct Game *game) {
     game_toggle_select(game);
     break;
   case 'h':
-    game_play(game);
+    if (game_can_play(game)) {
+      animate_score(game);
+      game_play(game);
+    }
     break;
   case 'd':
     game_discard(game);

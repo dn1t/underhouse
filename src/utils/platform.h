@@ -14,6 +14,7 @@ enum {
 void plat_init(void);
 void plat_shutdown(void);
 int plat_getkey(void);
+void plat_flush_input(void);
 void plat_sleep(int ms);
 void plat_get_size(int *cols, int *rows);
 

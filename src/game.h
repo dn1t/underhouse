@@ -83,6 +83,7 @@ int game_has_rule(const struct Game *game, int rule);
 void game_rule_text(const struct Game *game, char *text, int size);
 
 void game_toggle_select(struct Game *game);
+int game_can_play(const struct Game *game);
 void game_play(struct Game *game);
 void game_discard(struct Game *game);
 int game_selected_cards(const struct Game *game, struct Card cards[]);

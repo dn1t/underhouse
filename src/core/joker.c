@@ -56,6 +56,12 @@ static int count_face(const struct JokerContext *context) {
   return count;
 }
 
+// 배수를 더하지 않고 곱하는 조커
+int joker_multiplies(JokerId id) {
+  return id == JOKER_OVERDRIVE || id == JOKER_DOUBLE_DOWN ||
+         id == JOKER_FIVE_STAR;
+}
+
 void joker_apply(const struct Joker *joker, const struct JokerContext *context,
                  long long *chips, long long *mult) {
   switch (joker->id) {
