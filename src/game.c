@@ -58,6 +58,44 @@ void game_start_round(struct Game *game) {
   game->scene = SCENE_ROUND;
 }
 
+void game_init(struct Game *game) {
+  game->scene = SCENE_TITLE;
+  game->record = save_load();
+}
+
+static void end_run(struct Game *game, int floor) {
+  struct Record *record = &game->record;
+
+  game->new_record = 0;
+  if (floor > record->floor) {
+    record->floor = floor;
+    game->new_record = 1;
+  }
+  if (game->best_play > record->score) {
+    record->score = game->best_play;
+    game->new_record = 1;
+  }
+
+  if (game->new_record)
+    save_write(*record);
+}
+
+void game_quit_run(struct Game *game) {
+  end_run(game, game->floor);
+  game->scene = SCENE_TITLE;
+}
+
+void game_record_text(const struct Game *game, char *text, int size) {
+  const struct Record *record = &game->record;
+
+  if (record->floor > FLOOR_COUNT)
+    snprintf(text, size, "최고 도달 B%d 돌파   최고 한 방 %lld점", FLOOR_COUNT,
+             record->score);
+  else
+    snprintf(text, size, "최고 도달 B%d   최고 한 방 %lld점", record->floor,
+             record->score);
+}
+
 void game_new_run(struct Game *game) {
   game->floor = 1;
   game->blind = BLIND_SMALL;
@@ -65,10 +103,11 @@ void game_new_run(struct Game *game) {
   for (int i = 0; i < HAND_COUNT; i++)
     game->hand_levels[i] = 1;
   game->joker_count = 0;
+  game->best_play = 0;
 
   game->sealed_suit = (Suit)(rand() % SUIT_COUNT);
   reset_round(game);
-  game->scene = SCENE_BLIND;
+  game->scene = SCENE_INTRO;
 }
 
 int game_is_last_round(const struct Game *game) {
@@ -77,7 +116,8 @@ int game_is_last_round(const struct Game *game) {
 
 void game_next_round(struct Game *game) {
   if (game_is_last_round(game)) {
-    game->scene = SCENE_TITLE;
+    end_run(game, FLOOR_COUNT + 1);
+    game->scene = SCENE_ENDING;
     return;
   }
 
@@ -217,6 +257,8 @@ void game_play(struct Game *game) {
   struct Score score = game_score(game, cards, count);
 
   game->score += score.total;
+  if (score.total > game->best_play)
+    game->best_play = score.total;
   game->used_hands[score.type] = 1;
   game->hands--;
   remove_selected(game);
@@ -226,6 +268,7 @@ void game_play(struct Game *game) {
     give_reward(game);
     game->scene = SCENE_RESULT;
   } else if (game->hands == 0) {
+    end_run(game, game->floor);
     game->scene = SCENE_GAME_OVER;
   }
 }

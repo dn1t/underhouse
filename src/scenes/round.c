@@ -176,7 +176,7 @@ void round_update(struct Game *game) {
     game_discard(game);
     break;
   case 'q':
-    game->scene = SCENE_TITLE;
+    game_quit_run(game);
     break;
   }
 }

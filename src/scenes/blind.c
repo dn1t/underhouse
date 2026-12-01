@@ -40,5 +40,5 @@ void blind_update(struct Game *game) {
   if (key == KEY_ENTER)
     game_start_round(game);
   else if (key == 'q')
-    game->scene = SCENE_TITLE;
+    game_quit_run(game);
 }

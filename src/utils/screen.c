@@ -37,6 +37,12 @@ void screen_add(int row, const char *fmt, ...) {
   va_end(args);
 }
 
+void screen_center(int row, const char *color, const char *text) {
+  int pad = (SCREEN_COLS - text_width(text)) / 2;
+
+  screen_set(row, "%*s%s%s", pad, "", color, text);
+}
+
 void screen_flush(void) {
   static int prev_cols = 0, prev_rows = 0;
   int cols, rows, top = 0, left = 0;

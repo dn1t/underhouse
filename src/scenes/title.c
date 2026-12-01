@@ -8,6 +8,7 @@
 
 #define LOGO_ROW 8
 #define MENU_ROW 14
+#define RECORD_ROW 16
 #define MENU_GAP 4
 #define SKYLINE_ROW 19
 #define CARD_LEFT 21
@@ -154,6 +155,16 @@ static void select_menu(struct Game *game, int cursor) {
   }
 }
 
+static void draw_record(const struct Game *game) {
+  char text[128];
+
+  if (game->record.floor == 0)
+    return;
+
+  game_record_text(game, text, sizeof text);
+  screen_center(RECORD_ROW, C_GRAY, text);
+}
+
 void title_update(struct Game *game) {
   static int cursor = MENU_NEW_GAME;
 
@@ -161,6 +172,7 @@ void title_update(struct Game *game) {
   draw_stars();
   draw_logo(LOGO_ROW);
   draw_menu(MENU_ROW, cursor);
+  draw_record(game);
   draw_skyline(SKYLINE_ROW);
   shell_draw_key_guide("[←→] 선택   [Enter] 결정   [N] 새 게임   [Q] 종료");
   screen_flush();

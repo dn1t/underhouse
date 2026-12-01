@@ -14,6 +14,7 @@
 void screen_clear(void);
 void screen_set(int row, const char *fmt, ...);
 void screen_add(int row, const char *fmt, ...);
+void screen_center(int row, const char *color, const char *text);
 void screen_flush(void);
 void screen_invalidate(void);
 

@@ -10,11 +10,15 @@ int main(void) {
   srand((unsigned)time(NULL));
 
   struct Game game = {.scene = SCENE_TITLE};
+  game_init(&game);
 
   while (game.scene != SCENE_QUIT) {
     switch (game.scene) {
     case SCENE_TITLE:
       title_update(&game);
+      break;
+    case SCENE_INTRO:
+      intro_update(&game);
       break;
     case SCENE_BLIND:
       blind_update(&game);
@@ -30,6 +34,9 @@ int main(void) {
       break;
     case SCENE_GAME_OVER:
       game_over_update(&game);
+      break;
+    case SCENE_ENDING:
+      ending_update(&game);
       break;
     default:
       game.scene = SCENE_QUIT;

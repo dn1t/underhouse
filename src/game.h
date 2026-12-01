@@ -5,6 +5,7 @@
 #include "core/dealer.h"
 #include "core/hand.h"
 #include "core/joker.h"
+#include "core/save.h"
 #include "core/score.h"
 
 #define FLOOR_COUNT 8
@@ -15,11 +16,13 @@
 typedef enum {
   SCENE_QUIT,
   SCENE_TITLE,
+  SCENE_INTRO,
   SCENE_BLIND,
   SCENE_ROUND,
   SCENE_RESULT,
   SCENE_SHOP,
-  SCENE_GAME_OVER
+  SCENE_GAME_OVER,
+  SCENE_ENDING
 } Scene;
 typedef enum { BLIND_SMALL, BLIND_BIG, BLIND_BOSS } Blind;
 
@@ -70,7 +73,14 @@ struct Game {
   Suit sealed_suit;
   struct Reward reward;
   struct Shop shop;
+  struct Record record;
+  long long best_play;
+  int new_record;
 };
+
+void game_init(struct Game *game);
+void game_quit_run(struct Game *game);
+void game_record_text(const struct Game *game, char *text, int size);
 
 void game_start_round(struct Game *game);
 void game_new_run(struct Game *game);
